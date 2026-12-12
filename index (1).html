@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fa">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نیمهٔ دیگر شکل را رنگ کن تا متقارن شود</title>
+<meta name="claude:search" content="بازی تعاملی فارسی برای تمرین تقارن در ریاضی کلاس دوم دبستان. دانش‌آموز نیمهٔ دیگر شکل را روی صفحهٔ شطرنجی رنگ می‌کند تا متقارن شود. فضای دخترانه با رنگ صورتی و بنفش، گل و پروانه.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap">
+<style>
+/* layout: یک ستون وسط‌چین، دفتر صورتی با گل و پروانه */
+:root{--bg:#fff0f6;--dot:#ffd3e6;--card:#fff;--fg:#5b2150;--muted:#8a4f7e;--line:#f3aacd;
+--given:#a86bd1;--mine:#ff5fa2;--axis:#e0218a;--btn:#c8176f;--btnfg:#fff;--good:#19764a;--bad:#b4232f;
+--display:'Lalezar','Vazirmatn',Tahoma,sans-serif;--body:'Vazirmatn',Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a1029;--dot:#47204a;--card:#3b1a3b;--fg:#ffe6f3;--muted:#e3b3d2;--line:#8d4a7c;--given:#c39af0;--mine:#ff74b1;--axis:#ff8cc6;--btn:#ff74b1;--btnfg:#2a1029;--good:#7fe0ac;--bad:#ff9a9a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a1029;--dot:#47204a;--card:#3b1a3b;--fg:#ffe6f3;--muted:#e3b3d2;--line:#8d4a7c;--given:#c39af0;--mine:#ff74b1;--axis:#ff8cc6;--btn:#ff74b1;--btnfg:#2a1029;--good:#7fe0ac;--bad:#ff9a9a;color-scheme:dark}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dot) 3px,transparent 4px);background-size:30px 30px;color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.8}
+*{box-sizing:border-box}
+main{direction:rtl;max-width:600px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+h1{font-family:var(--display);font-weight:400;font-size:2.1rem;margin:8px 0;line-height:1.6;color:var(--axis);text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:8px 0;line-height:1.6;text-wrap:balance}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:.95rem}
+.deco{font-size:1.8rem;letter-spacing:8px;direction:ltr}
+.card{background:var(--card);border:3px solid var(--line);border-radius:30px;padding:16px;margin-top:12px;box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--dot)}
+button{font:700 1.1rem var(--body);color:var(--fg);background:var(--card);border:3px solid var(--line);border-radius:999px;padding:8px 22px;min-height:52px;cursor:pointer}
+button.main{background:var(--btn);border-color:var(--btn);color:var(--btnfg)}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top button{font-size:.85rem;min-height:42px;padding:2px 10px;white-space:nowrap}
+svg{display:block;margin:0 auto;max-width:100%;height:auto;direction:ltr}
+.axis{stroke:var(--fg);stroke-width:5;stroke-dasharray:10 8;stroke-linecap:round}
+.cell{fill:var(--card);stroke:var(--line);stroke-width:2}
+.cell.given{fill:var(--mine)}
+.cell.mine{fill:var(--mine)}
+.cell.tap{cursor:pointer}
+.cell.wrong{stroke:var(--bad);stroke-width:5}
+.cell.need{stroke:var(--good);stroke-width:5;stroke-dasharray:6 4}
+#msg{min-height:3.6em;font-weight:700;margin-top:18px}
+#msg.good{color:var(--good)}#msg.bad{color:var(--bad)}
+#stars{font-size:1.15rem;color:var(--mine);white-space:nowrap}
+.fall{position:fixed;top:-40px;font-size:1.8rem;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const NAME='نیمهٔ دیگر شکل را رنگ کن تا متقارن شود';
+let soundOn=true,ac;
+function beep(ok){if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();(ok?[659,784,988,1319]:[330,262]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
+function shower(){for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fall';s.textContent=['🌸','🦋','💖','✨'][i%4];s.style.left=Math.random()*92+'vw';s.style.animationDelay=Math.random()*.7+'s';document.body.append(s);setTimeout(()=>s.remove(),3200)}}
+
+/* هر الگو نیمهٔ چپ شکل است و ستون آخر کنار خط تقارن قرار دارد. flat یعنی خط تقارن افقی */
+const LEVELS=[
+ {name:'قلب',icon:'💖',p:['.##.','####','####','.###','..##','...#']},
+ {name:'تاج',icon:'👑',p:['...#','#..#','##.#','####','####']},
+ {name:'گل',icon:'🌸',p:['..##','.##.','##.#','##.#','.##.','..##'],flat:true},
+ {name:'پروانه',icon:'🦋',p:['##..','###.','####','..##','.###','.##.']},
+ {name:'پاپیون',icon:'🎀',p:['#...','##..','####','####','##..','#...'],flat:false},
+ {name:'نگین',icon:'💎',p:['...#','..##','.##.','##.#','.###'],flat:true},
+ {name:'گل لاله',icon:'🌷',p:['#..#','##.#','####','.###','...#','##.#','.###']},
+ {name:'گربه',icon:'🐱',p:['#...','##..','####','#.##','####','.###']},
+ {name:'توت‌فرنگی',icon:'🍓',p:['#.##','.###','####','####','.###','..##','...#']},
+ {name:'سیب',icon:'🍎',p:['...#','..#.','.##.','####','####','####','.##.']},
+ {name:'پیراهن',icon:'👗',p:['..#.','..##','..##','...#','..##','.###','####']},
+ {name:'بادکنک',icon:'🎈',p:['..##','.###','.###','.###','..##','...#','...#']},
+ {name:'بستنی',icon:'🍦',p:['..##','.###','.###','####','.#.#','..##','...#']},
+ {name:'چتر',icon:'☂️',p:['...#','.###','####','#.##','...#','...#']}
+];
+const COLORS=['#ff4f96','#e8980c','#e0559f','#9b5de5','#ff5fa2','#1ba6b8','#e8447a','#f27a35','#e5355f','#d93a4a','#b04fc4','#7a6ff0','#f0699a','#2f9fd0'];
+const TOTAL=LEVELS.length;
+let q,score,answered,firstTry;
+
+function gridSvg(cols,rows,cellFn,flat,width){const S=44;let o='';
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)o+=`<rect x="${x*S+1}" y="${y*S+1}" width="${S-2}" height="${S-2}" rx="9" ${cellFn(x,y)}/>`;
+ o+=flat?`<line class="axis" x1="-6" y1="${rows*S/2}" x2="${cols*S+6}" y2="${rows*S/2}"/>`:`<line class="axis" x1="${cols*S/2}" y1="-6" x2="${cols*S/2}" y2="${rows*S+6}"/>`;
+ return `<svg width="${width}" viewBox="-10 -10 ${cols*S+20} ${rows*S+20}">${o}</svg>`}
+
+function cells(level){const given=new Set(),need=new Set();
+ level.p.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='#')return;const m=7-x;
+  given.add(level.flat?`${y},${x}`:`${x},${y}`);need.add(level.flat?`${y},${m}`:`${m},${y}`)}));
+ return{given,need,cols:level.flat?level.p.length:8,rows:level.flat?8:level.p.length}}
+
+const hearts=()=>`♥ ${fa(score)} از ${fa(TOTAL)}`;
+const paint=i=>app.style.setProperty('--mine',COLORS[i]);
+
+function home(){
+ const c=cells(LEVELS[0]);paint(0);
+ app.innerHTML=`<div class="deco" aria-hidden="true">🌸🦋🎀🦋🌸</div><h1>${NAME}</h1><p class="muted">ریاضی کلاس دوم</p><p><b>طراح: نرگس سادات خداشناس</b></p>
+ <div class="card">${gridSvg(c.cols,c.rows,(x,y)=>`class="cell${c.given.has(x+','+y)?' given':c.need.has(x+','+y)?' mine':''}"`,false,300)}</div>
+ <p style="margin-top:20px">خط‌چین وسط، خط تقارن است. خانه‌ها را طوری رنگ کن که دو طرف خط مثل هم شوند.</p>
+ <div class="row"><button class="main" id="go">شروع بازی</button></div>`;
+ go.onclick=()=>{q=0;score=0;play()}}
+
+function play(){answered=false;firstTry=true;
+ paint(q);
+ const level=LEVELS[q],{given,need,cols,rows}=cells(level),mine=new Set();
+ const open=(x,y)=>level.flat?y>=4:x>=4;
+ app.innerHTML=`<div class="top"><button id="back">صفحهٔ اول</button><span id="stars" aria-label="امتیاز">${hearts()}</span><button id="snd">${soundOn?'صدا: روشن':'صدا: خاموش'}</button></div>
+ <h2>${NAME}</h2><p class="muted">شکل ${fa(q+1)} از ${fa(TOTAL)}</p>
+ <div class="card">${gridSvg(cols,rows,(x,y)=>given.has(x+','+y)?'class="cell given"':open(x,y)?`class="cell tap" data-c="${x},${y}" role="button" tabindex="0" aria-pressed="false" aria-label="ستون ${fa(x+1)} ردیف ${fa(y+1)}"`:'class="cell"',level.flat,level.flat?300:420)}</div>
+ <p id="msg" aria-live="polite">${level.flat?'این بار پایین خط را رنگ کن.':'طرف دیگر خط را رنگ کن.'}</p><div class="row" id="acts"><button id="clr">پاک کردن</button><button class="main" id="chk">بررسی</button></div>`;
+ back.onclick=home;
+ snd.onclick=()=>{soundOn=!soundOn;snd.textContent=soundOn?'صدا: روشن':'صدا: خاموش'};
+ const taps=app.querySelectorAll('.tap');
+ const say=(t,ok)=>{msg.textContent=t;msg.className=ok===undefined?'':ok?'good':'bad';if(ok!==undefined)beep(ok)};
+ taps.forEach(r=>{const t=()=>{if(answered)return;const c=r.dataset.c;mine.has(c)?mine.delete(c):mine.add(c);r.classList.toggle('mine',mine.has(c));r.setAttribute('aria-pressed',mine.has(c));r.classList.remove('wrong','need')};
+  r.onclick=t;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+ clr.onclick=()=>{mine.clear();taps.forEach(r=>{r.classList.remove('mine','wrong','need');r.setAttribute('aria-pressed',false)});say('')};
+ chk.onclick=()=>{const wrong=[...mine].filter(c=>!need.has(c)),miss=[...need].filter(c=>!mine.has(c));
+  taps.forEach(r=>r.classList.toggle('wrong',wrong.includes(r.dataset.c)));
+  if(!wrong.length&&!miss.length){answered=true;if(firstTry)score++;stars.textContent=hearts();
+   say(`آفرین دختر گلم! یک ${level.name} زیبا ساختی ${level.icon}`,true);shower();
+   acts.innerHTML=`<button class="main" id="nx">${q+1<TOTAL?'شکل بعدی':'دیدن نتیجه'}</button>`;
+   nx.onclick=()=>{q++;q<TOTAL?play():result()};return}
+  const tip=(wrong.length?`${fa(wrong.length)} خانه جای درستی نیست. `:'')+(miss.length?`${fa(miss.length)} خانه کم است. `:'');
+  if(firstTry){firstTry=false;say(tip+'فاصلهٔ هر خانه تا خط را بشمار.',false)}
+  else{taps.forEach(r=>r.classList.toggle('need',miss.includes(r.dataset.c)));say(tip+(miss.length?'خانه‌های خط‌چین سبز را هم رنگ کن.':'خانه‌های دور قرمز را پاک کن.'),false)}}}
+
+function result(){
+ app.innerHTML=`<div class="deco" aria-hidden="true">🌸🦋👑🦋🌸</div><h1>${score>=11?'آفرین! عالی بود':'آفرین! همهٔ شکل‌ها را ساختی'}</h1>
+ <div class="card"><p>${fa(score)} قلب از ${fa(TOTAL)} گرفتی.</p><p class="deco">${LEVELS.map(l=>l.icon).join('')}</p></div>
+ <div class="row"><button class="main" id="again">دوباره بازی کن</button></div><p style="margin-top:20px"><b>طراح: نرگس سادات خداشناس</b></p>`;
+ again.onclick=()=>{q=0;score=0;play()};shower()}
+home();
+</script>
+</html>
